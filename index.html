@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Parse and decode video/audio codec strings — AVC, HEVC, VP9, AV1, AAC, Opus, AC-3, E-AC-3. Human-readable profile, level, tier breakdown.">
+  <meta name="theme-color" content="#0a0a0f">
+  <meta property="og:title" content="Codec String Parser">
+  <meta property="og:description" content="Decode codec strings into human-readable profile, level, tier, and compatibility info.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+  <title>Codec String Parser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- HEADER -->
+    <div class="header">
+      <div>
+        <h1>Codec String Parser</h1>
+        <p class="subtitle">Decode codec strings into human-readable profile, level, tier &amp; compatibility</p>
+      </div>
+      <button id="themeToggle" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">☀️</button>
+    </div>
+
+    <!-- INPUT -->
+    <div class="card">
+      <!-- SAMPLES -->
+      <div class="samples-row">
+        <label class="input-label">Try a Sample</label>
+        <div class="samples-list" id="samplesList"></div>
+      </div>
+
+      <label for="codecInput" class="input-label">Codec String</label>
+      <p class="input-hint">Paste one or more codec strings, comma-separated or one per line</p>
+      <textarea id="codecInput" placeholder="e.g. avc1.640028, hev1.2.4.L120.90, vp09.00.31.08, av01.0.08M.08, mp4a.40.2, opus, ac-3, ec-3"></textarea>
+
+      <div class="btn-row">
+        <button id="parseBtn" class="primary-btn">Parse Codec</button>
+        <button id="clearBtn" class="secondary-btn">Clear</button>
+      </div>
+
+      <div id="errorMessage" class="error-message" style="display:none;"></div>
+    </div>
+
+    <!-- HISTORY (#5) -->
+    <div id="historySection" class="card history-section" style="display:none; margin-top:16px;">
+      <div class="section-header">
+        <label class="input-label">Recent Searches</label>
+        <button id="clearHistoryBtn" class="secondary-btn small-btn">Clear History</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+
+    <!-- COMPARISON TABLE (#3) -->
+    <div id="comparisonTable"></div>
+
+    <!-- RESULTS -->
+    <div id="results"></div>
+
+    <!-- EXPORT JSON (#4) -->
+    <div id="exportArea" class="card export-area" style="display:none; margin-top:16px;">
+      <div class="section-header">
+        <label class="input-label">Export Results</label>
+        <div class="btn-row">
+          <button id="copyJsonBtn" class="secondary-btn small-btn">📋 Copy JSON</button>
+          <button id="downloadJsonBtn" class="secondary-btn small-btn">💾 Download JSON</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- REVERSE CODEC BUILDER (#8) -->
+    <div class="card builder-section" style="margin-top:16px;">
+      <label class="input-label">Codec String Builder</label>
+      <p class="input-hint">Build a codec string by selecting parameters</p>
+      <div class="builder-row">
+        <div class="builder-field">
+          <label class="input-label" for="builderFamily">Codec Family</label>
+          <select id="builderFamily" class="builder-select">
+            <option value="H.264 / AVC">H.264 / AVC</option>
+            <option value="H.265 / HEVC">H.265 / HEVC</option>
+            <option value="VP9">VP9</option>
+            <option value="AV1">AV1</option>
+            <option value="AAC">AAC</option>
+          </select>
+        </div>
+        <div id="builderOptions" class="builder-options"></div>
+      </div>
+      <div class="builder-output-row">
+        <label class="input-label">Generated Codec String</label>
+        <div class="builder-output-wrap">
+          <code id="builderOutput" class="builder-output-code"></code>
+          <button id="copyBuilderBtn" class="secondary-btn small-btn">📋 Copy</button>
+          <button id="useBuilderBtn" class="primary-btn small-btn">▶ Parse</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPEC REFERENCES -->
+    <div class="card spec-references" style="margin-top:16px;">
+      <label class="input-label">📖 Specification References</label>
+      <p class="input-hint">Parsing logic is aligned with the following standards</p>
+      <div class="spec-list">
+        <div class="spec-item">
+          <strong>H.264 / AVC</strong>
+          <span>ISO/IEC 14496-10 (Table A-1), <a href="https://www.rfc-editor.org/rfc/rfc6381" target="_blank" rel="noopener">RFC 6381</a></span>
+        </div>
+        <div class="spec-item">
+          <strong>H.265 / HEVC</strong>
+          <span>ISO/IEC 14496-15 Annex E, ISO/IEC 23008-2, <a href="https://www.rfc-editor.org/rfc/rfc6381" target="_blank" rel="noopener">RFC 6381</a></span>
+        </div>
+        <div class="spec-item">
+          <strong>VP9</strong>
+          <span><a href="https://www.webmproject.org/vp9/mp4/" target="_blank" rel="noopener">VP Codec ISO Media File Format Binding v1.0</a> (2017-03-31)</span>
+        </div>
+        <div class="spec-item">
+          <strong>AV1</strong>
+          <span><a href="https://aomediacodec.github.io/av1-isobmff/" target="_blank" rel="noopener">AV1 Codec ISO Media File Format Binding v1.3.0</a> (2024-04-03)</span>
+        </div>
+        <div class="spec-item">
+          <strong>AAC / MPEG-4 Audio</strong>
+          <span>ISO/IEC 14496-3, <a href="https://www.rfc-editor.org/rfc/rfc6381" target="_blank" rel="noopener">RFC 6381</a></span>
+        </div>
+        <div class="spec-item">
+          <strong>Color Science (CICP)</strong>
+          <span><a href="https://www.itu.int/rec/T-REC-H.273/en" target="_blank" rel="noopener">ITU-T H.273</a> — Color primaries, transfer characteristics, matrix coefficients</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <p class="footer-tagline">🛠️ Streaming Toolbox — decode, inspect, and debug like a pro</p>
+    <nav class="footer-links">
+      <a href="https://alsameema.github.io/CMAF-Inspector" target="_blank" rel="noopener">📦 CMAF Inspector</a>
+      <a href="https://alsameema.github.io/DASH_Manifest_Analyser/" target="_blank" rel="noopener">📊 DASH MPD Analyser</a>
+      <a href="https://alsameema.github.io/HLS_Manifest_Analyser/" target="_blank" rel="noopener">📺 HLS Manifest Viewer</a>
+      <a href="https://alsameema.github.io/DRM_PSSH_Decoder/" target="_blank" rel="noopener">🔐 DRM PSSH Decoder</a>
+    </nav>
+  </footer>
+
+  <script src="script.js"></script>
+
+</body>
+
+</html>
